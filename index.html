@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>GOJO XONE - PANEL FF</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #1a0a0a, #0a0202);
+            font-family: 'Inter', 'Poppins', 'Segoe UI', system-ui, sans-serif;
+            padding: 20px 16px 90px 16px;
+            position: relative;
+        }
+
+        /* efek glow lembut pojok - halus tidak alay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: radial-gradient(ellipse at 0% 0%, rgba(220, 20, 60, 0.1), rgba(139, 0, 0, 0) 70%);
+            animation: softGlow 8s infinite alternate ease-in-out;
+            z-index: 0;
+        }
+
+        @keyframes softGlow {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.7; }
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(180, 40, 40, 0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(180, 40, 40, 0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .bg-noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjgiIG51bU9jdGF2ZXM9IjMiLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjZikiIG9wYWNpdHk9IjAuMDMiLz48L3N2Zz4=');
+            background-repeat: repeat;
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* LOGIN CARD - animasi smooth */
+        .login-card {
+            background: rgba(25, 8, 8, 0.7);
+            backdrop-filter: blur(14px);
+            border-radius: 2rem;
+            border: 1px solid rgba(200, 40, 60, 0.4);
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.5), 0 0 12px rgba(200, 30, 50, 0.2);
+            padding: 2rem 1.5rem;
+            transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1), box-shadow 0.3s ease;
+            animation: cardFloat 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .login-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        @keyframes cardFloat {
+            0% { opacity: 0; transform: translateY(25px) scale(0.97);}
+            100% { opacity: 1; transform: translateY(0) scale(1);}
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #ffafaf;
+            text-shadow: 0 0 3px #b0302a;
+            margin-bottom: 1.8rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.3rem;
+        }
+        .input-group label {
+            color: #dba5a5;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .input-field {
+            width: 100%;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(200, 60, 70, 0.5);
+            border-radius: 2rem;
+            padding: 12px 18px;
+            color: #ffe3e3;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+        .input-field:focus {
+            border-color: #c0392b;
+            box-shadow: 0 0 8px rgba(192, 57, 43, 0.4);
+            transform: scale(1.01);
+        }
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(95deg, #a52a2a, #7a1f1f);
+            border: none;
+            padding: 12px;
+            border-radius: 2.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 12px rgba(160, 30, 30, 0.3);
+        }
+        .login-btn:hover { transform: scale(0.98); background: linear-gradient(95deg, #b53030, #8b2020); box-shadow: 0 8px 18px rgba(160, 30, 30, 0.4);}
+        .error-msg {
+            color: #ff8a7a;
+            font-size: 0.75rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        /* MAIN PANEL */
+        .main-panel {
+            display: none;
+            animation: fadeUp 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(15px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .simple-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .logo-text-only {
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #ffc0c0, #e05a5a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* BANNER UTAMA - di ATAS welcome card, posisi proporsional */
+        .banner-hero {
+            margin-bottom: 18px;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(200, 50, 50, 0.5);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .banner-hero:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 28px rgba(0, 0, 0, 0.5);
+        }
+        .banner-img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+        .banner-hero:hover .banner-img {
+            transform: scale(1.02);
+        }
+
+        /* Welcome Card */
+        .welcome-card {
+            background: rgba(30, 12, 12, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 1.6rem;
+            padding: 1.2rem 1.3rem;
+            border: 1px solid rgba(200, 70, 70, 0.35);
+            box-shadow: 0 12px 20px -8px rgba(0,0,0,0.4);
+            margin-bottom: 22px;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .welcome-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 28px -10px rgba(0,0,0,0.5);
+        }
+        .welcome-back {
+            color: #dd9f9f;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+        }
+        .username-big {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #ffcfcf;
+            margin: 4px 0 12px 0;
+            letter-spacing: -0.3px;
+        }
+        .battery-only {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.4);
+            padding: 6px 14px;
+            border-radius: 40px;
+            border: 1px solid rgba(220, 80, 80, 0.4);
+            transition: all 0.2s;
+        }
+        .battery-only i { font-size: 1rem; color: #e67171; }
+        .battery-only span { color: #ffcdcd; font-weight: 500; font-size: 0.8rem;}
+
+        /* 2 kolom menu home */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .info-card {
+            background: rgba(20, 8, 8, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 16px 8px;
+            text-align: center;
+            border: 1px solid rgba(180, 60, 60, 0.4);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            cursor: default;
+        }
+        .info-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .info-card i {
+            font-size: 2.2rem;
+            color: #dd6b6b;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+        .info-card p {
+            color: #f0cfcf;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .info-card small {
+            font-size: 0.7rem;
+            color: #bd8a8a;
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* Tools card */
+        .tools-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .tool-item {
+            background: rgba(20, 8, 8, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 1.4rem;
+            padding: 0.9rem 1.2rem;
+            border: 1px solid rgba(200, 70, 70, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .tool-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+        }
+        .tool-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            color: #ffcece;
+        }
+        .tool-left i {
+            font-size: 1.4rem;
+            color: #cf6a6a;
+            width: 28px;
+        }
+
+        /* Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #3a1e1e;
+            transition: 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffc5c5;
+            transition: 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background: linear-gradient(95deg, #bc3f2e, #962b2b);
+            box-shadow: 0 0 5px #c0392b;
+        }
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* range slider */
+        .range-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .range-control input {
+            width: 130px;
+            accent-color: #b84030;
+        }
+        .range-value {
+            background: #2c1313;
+            padding: 3px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #ffbbbb;
+        }
+
+        /* Glowel mini */
+        .glowel-card {
+            background: rgba(25, 8, 8, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 1.4rem;
+            padding: 0.9rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            border: 1px solid #ad4747;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .glowel-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .glowel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #ffbcbc;
+            font-weight: 600;
+        }
+        .wa-button {
+            background: rgba(180, 50, 50, 0.2);
+            border: 1px solid #b85c5c;
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: #ffc8c8;
+            font-weight: 500;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .wa-button:hover {
+            background: rgba(180, 50, 50, 0.5);
+            transform: scale(0.96);
+        }
+
+        /* BOTTOM NAV - shadow tegas elegan */
+        .bottom-nav {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 32px);
+            max-width: 440px;
+            background: #1f0c0cd9;
+            backdrop-filter: blur(20px);
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 16px;
+            z-index: 100;
+            border: 1px solid rgba(180, 60, 60, 0.5);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(220, 80, 80, 0.2);
+            transition: box-shadow 0.3s ease;
+        }
+        .bottom-nav:hover {
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(220, 80, 80, 0.3);
+        }
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+            padding: 5px 14px;
+            border-radius: 40px;
+            transition: all 0.2s;
+        }
+        .nav-btn i { font-size: 1.3rem; color: #dc9e9e; transition: 0.2s; }
+        .nav-btn span { font-size: 0.65rem; font-weight: 500; color: #e2b6b6; }
+        .nav-btn.active {
+            background: rgba(180, 60, 60, 0.35);
+        }
+        .nav-btn.active i, .nav-btn.active span {
+            color: #ffe0e0;
+            text-shadow: 0 0 3px #b13b2c;
+        }
+
+        /* Page visibility */
+        .page {
+            display: none;
+        }
+        .page.active-page {
+            display: block;
+            animation: pageSwitch 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        @keyframes pageSwitch {
+            0% { opacity: 0; transform: scale(0.96);}
+            100% { opacity: 1; transform: scale(1);}
+        }
+
+        /* efek scale klik halus */
+        button, .nav-btn, .wa-button {
+            cursor: pointer;
+        }
+        button:active, .nav-btn:active, .wa-button:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-noise"></div>
+<div class="app-container" id="appContainer">
+    <!-- LOGIN PANEL -->
+    <div id="loginPanel" class="login-card">
+        <div class="login-title">GOJO · XONE · FF</div>
+        <div class="input-group">
+            <label>USERNAME / ID FF</label>
+            <input type="text" id="loginUsername" class="input-field" placeholder="digong08 / julian01">
+        </div>
+        <div class="input-group">
+            <label>PASSWORD</label>
+            <input type="password" id="loginPassword" class="input-field" placeholder="••••••••">
+        </div>
+        <button class="login-btn" id="doLoginBtn">MASUK</button>
+        <div id="loginError" class="error-msg"></div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="mainDashboard" class="main-panel">
+        <div class="simple-header">
+            <div class="logo-text-only">GOJO XONE - PANEL FF</div>
+        </div>
+
+        <!-- BANNER UTAMA (hanya 1 banner, di atas welcome card) -->
+        <div class="banner-hero">
+            <img class="banner-img" id="mainBanner" src="https://files.catbox.moe/ddct0u.png" alt="GOJO XONE Banner" onerror="this.src='https://placehold.co/600x140/2d1212/ffa4a4?text=GOJO+XONE'">
+        </div>
+
+        <div class="welcome-card">
+            <div class="welcome-back">WELCOME BACK</div>
+            <div class="username-big" id="displayUsername">User</div>
+            <div class="battery-only" id="batteryWidget">
+                <i class="fas fa-battery-full"></i>
+                <span id="batteryPercent">--%</span>
+            </div>
+        </div>
+
+        <!-- HOME PAGE -->
+        <div id="homePage" class="page active-page">
+            <div class="two-col-grid">
+                <div class="info-card">
+                    <i class="fas fa-id-card"></i>
+                    <p>Identity ID</p>
+                    <small id="identityIdValue">GOJO#FF7721</small>
+                </div>
+                <div class="info-card">
+                    <i class="fas fa-crown"></i>
+                    <p>Membership</p>
+                    <small id="membershipValue"></small>
+                </div>
+            </div>
+            <div class="tool-item" style="justify-content: center; gap: 8px; background: #170b0b60;">
+                <i class="fas fa-shield-alt" style="color: #c55a5a;"></i>
+                <span style="color:#ffcbcb; font-size:0.75rem;">Aman</span>
+            </div>
+        </div>
+
+        <!-- MENU INFO PENGGUNA -->
+        <div id="infoPage" class="page">
+            <div class="tools-section">
+                <div class="tool-item">
+                    <div class="tool-left"><i class="fas fa-user-circle"></i> Informasi Akun</div>
+                    <span style="color:#ffbcbc; font-size:0.8rem;" id="infoUsername">-</span>
+                </div>
+                <div class="tool-item">
+                    <div class="tool-left"><i class="fas fa-envelope"></i> Status</div>
+                    <span style="color:#ffbcbc; font-size:0.8rem;">Aktif / Premium</span>
+                </div>
+                <div class="tool-item">
+                    <div class="tool-left"><i class="fas fa-clock"></i> Sesi Login</div>
+                    <span style="color:#ffbcbc; font-size:0.8rem;" id="loginTimeDisplay">-</span>
+                </div>
+                <div class="tool-item">
+                    <div class="tool-left"><i class="fas fa-mobile-alt"></i> Perangkat</div>
+                    <span style="color:#ffbcbc; font-size:0.8rem;">Web App</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOOLS PAGE (Panel) -->
+        <div id="toolsPage" class="page">
+            <div class="tools-section">
+                <div class="tool-item">
+                    <div class="tool-left"><i class="fas fa-power-off"></i> Panel ON/OFF</div>
+                    <label class="switch"><input type="checkbox" id="panelToggle"><span class="slider"></span></label>
+                </div>
+                <div class="tool-item">
+                    <div class="tool-left"><i class="fas fa-head-side-vr"></i> Lock Head</div>
+                    <div class="range-control">
+                        <input type="range" id="lockHeadSlider" min="10" max="100" value="45">
+                        <span class="range-value" id="headPercent">45%</span>
+                    </div>
+                </div>
+                <div class="tool-item">
+                    <div class="tool-left"><i class="fas fa-shield-alt"></i> Body Lock</div>
+                    <label class="switch"><input type="checkbox" id="bodyLockToggle"><span class="slider"></span></label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Glowel Mini -->
+        <div class="glowel-card">
+            <div class="glowel-title">
+                <i class="fas fa-gem"></i> GLOWEL MINI <span style="font-size: 10px; color:#d97a7a;">(LOCKED)</span>
+            </div>
+            <div class="wa-button" id="unlockWaBtn">
+                <i class="fab fa-whatsapp"></i> UNLOCK WA
+            </div>
+        </div>
+    </div>
+
+    <div id="bottomNav" class="bottom-nav" style="display: none;">
+        <div class="nav-btn active" data-page="home"><i class="fas fa-home"></i><span>HOME</span></div>
+        <div class="nav-btn" data-page="info"><i class="fas fa-user"></i><span>INFO</span></div>
+        <div class="nav-btn" data-page="tools"><i class="fas fa-sliders-h"></i><span>TOOLS</span></div>
+    </div>
+</div>
+
+<script>
+    // KREDENSIAL
+    const validUsers = [
+        { username: "digong08", password: "digong08" },
+        { username: "julian01", password: "julian01" }
+    ];
+    let currentUser = null;
+    let batteryLevel = 82;
+
+    // ===== BATTERY AKURAT (Battery API) =====
+    async function initAccurateBattery() {
+        if ('getBattery' in navigator) {
+            try {
+                const battery = await navigator.getBattery();
+                const updateBatt = () => {
+                    batteryLevel = Math.floor(battery.level * 100);
+                    updateBatteryUI(batteryLevel);
+                };
+                updateBatt();
+                battery.addEventListener('levelchange', updateBatt);
+                battery.addEventListener('chargingchange', updateBatt);
+            } catch(e) {
+                fallbackBattery();
+            }
+        } else {
+            fallbackBattery();
+        }
+    }
+
+    function fallbackBattery() {
+        updateBatteryUI(batteryLevel);
+        setInterval(() => {
+            if(currentUser && document.getElementById('mainDashboard').style.display === 'block') {
+                let change = Math.random() > 0.7 ? (Math.random() > 0.5 ? -1 : 1) : 0;
+                let newVal = batteryLevel + change;
+                if(newVal > 98) newVal = 97;
+                if(newVal < 12) newVal = 13;
+                batteryLevel = newVal;
+                updateBatteryUI(batteryLevel);
+            }
+        }, 20000);
+    }
+
+    function updateBatteryUI(level) {
+        const span = document.getElementById('batteryPercent');
+        if(span) span.innerText = Math.floor(level) + '%';
+        const icon = document.querySelector('.battery-only i');
+        if(icon) {
+            if(level > 65) icon.className = "fas fa-battery-full";
+            else if(level > 30) icon.className = "fas fa-battery-three-quarters";
+            else if(level > 10) icon.className = "fas fa-battery-quarter";
+            else icon.className = "fas fa-battery-empty";
+        }
+    }
+
+    // AUTO LOGIN
+    function autoLogin() {
+        const saved = localStorage.getItem('gojo_logged_user');
+        if(saved && validUsers.some(u => u.username === saved)) {
+            currentUser = saved;
+            document.getElementById('loginPanel').style.display = 'none';
+            document.getElementById('mainDashboard').style.display = 'block';
+            document.getElementById('bottomNav').style.display = 'flex';
+            document.getElementById('displayUsername').innerText = currentUser.toUpperCase();
+            document.getElementById('infoUsername').innerText = currentUser;
+            document.getElementById('loginTimeDisplay').innerText = new Date().toLocaleTimeString();
+            restoreToolSettings();
+            initAccurateBattery();
+            return true;
+        }
+        return false;
+    }
+
+    // LOGIN MANUAL
+    const loginBtn = document.getElementById('doLoginBtn');
+    loginBtn.addEventListener('click', () => {
+        const user = document.getElementById('loginUsername').value.trim();
+        const pass = document.getElementById('loginPassword').value.trim();
+        const found = validUsers.find(u => u.username === user && u.password === pass);
+        if(found) {
+            currentUser = found.username;
+            localStorage.setItem('gojo_logged_user', currentUser);
+            document.getElementById('loginError').innerText = "";
+            document.getElementById('loginPanel').style.display = 'none';
+            document.getElementById('mainDashboard').style.display = 'block';
+            document.getElementById('bottomNav').style.display = 'flex';
+            document.getElementById('displayUsername').innerText = currentUser.toUpperCase();
+            document.getElementById('infoUsername').innerText = currentUser;
+            document.getElementById('loginTimeDisplay').innerText = new Date().toLocaleTimeString();
+            restoreToolSettings();
+            initAccurateBattery();
+        } else {
+            document.getElementById('loginError').innerText = "Username atau password salah! (digong08 / julian01)";
+        }
+    });
+
+    function restoreToolSettings() {
+        const panelToggle = document.getElementById('panelToggle');
+        const bodyToggle = document.getElementById('bodyLockToggle');
+        const headSlider = document.getElementById('lockHeadSlider');
+        const headSpan = document.getElementById('headPercent');
+        if(localStorage.getItem('gojo_panel_x') === 'true') panelToggle.checked = true;
+        if(localStorage.getItem('gojo_body_x') === 'true') bodyToggle.checked = true;
+        let headVal = localStorage.getItem('gojo_head_x');
+        if(headVal) { headSlider.value = headVal; headSpan.innerText = headVal+'%'; }
+        else { headSlider.value = 45; headSpan.innerText = '45%'; }
+        panelToggle.onchange = (e) => localStorage.setItem('gojo_panel_x', e.target.checked);
+        bodyToggle.onchange = (e) => localStorage.setItem('gojo_body_x', e.target.checked);
+        headSlider.oninput = (e) => {
+            headSpan.innerText = e.target.value+'%';
+            localStorage.setItem('gojo_head_x', e.target.value);
+        };
+    }
+
+    // NAVIGASI
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const homeDiv = document.getElementById('homePage');
+    const infoDiv = document.getElementById('infoPage');
+    const toolsDiv = document.getElementById('toolsPage');
+    function switchPage(pageId) {
+        homeDiv.classList.remove('active-page');
+        infoDiv.classList.remove('active-page');
+        toolsDiv.classList.remove('active-page');
+        if(pageId === 'home') homeDiv.classList.add('active-page');
+        else if(pageId === 'info') infoDiv.classList.add('active-page');
+        else if(pageId === 'tools') toolsDiv.classList.add('active-page');
+        navBtns.forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.getAttribute('data-page') === pageId) btn.classList.add('active');
+        });
+    }
+    navBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchPage(btn.getAttribute('data-page')));
+    });
+
+    // UNLOCK WHATSAPP
+    document.getElementById('unlockWaBtn').addEventListener('click', () => {
+        window.open(`https://wa.me/6288212067407?text=${encodeURIComponent(`Halo admin, saya ingin unlock GLOWEL MINI paket terpisah. Username: ${currentUser || 'User'}`)}`, '_blank');
+    });
+
+    // SET IDENTITY RANDOM
+    document.getElementById('identityIdValue').innerText = "GOJO#" + Math.floor(Math.random() * 9000 + 1000);
+    document.getElementById('membershipValue').innerHTML = '<i class="fas fa-star" style="font-size:9px"></i> PREMIUM';
+
+    // FALLBACK INIT
+    window.addEventListener('DOMContentLoaded', () => {
+        if(!autoLogin()) fallbackBattery();
+        const hs = document.getElementById('lockHeadSlider');
+        const hsSpan = document.getElementById('headPercent');
+        if(hs && hsSpan && !hsSpan.innerText.trim()) hsSpan.innerText = hs.value + '%';
+        if(!localStorage.getItem('gojo_panel_x')) localStorage.setItem('gojo_panel_x', 'false');
+        if(!localStorage.getItem('gojo_body_x')) localStorage.setItem('gojo_body_x', 'false');
+        if(document.getElementById('panelToggle')) document.getElementById('panelToggle').checked = localStorage.getItem('gojo_panel_x') === 'true';
+        if(document.getElementById('bodyLockToggle')) document.getElementById('bodyLockToggle').checked = localStorage.getItem('gojo_body_x') === 'true';
+    });
+</script>
+</body>
+</html>
